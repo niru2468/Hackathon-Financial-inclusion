@@ -1,4 +1,4 @@
-Uncomment the line 9 in the /backend/app.py file since those are API Keys.
+Uncomment from line 10 till 24 in the /backend/app.py file since those are API Keys.
 
 Use the below command - 
 cd frontend
