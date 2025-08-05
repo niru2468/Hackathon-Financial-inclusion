@@ -1,0 +1,19 @@
+.tip-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.tip-container h2 {
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+button.btn {
+    width: 100%;
+    font-size: 1.1rem;
+}

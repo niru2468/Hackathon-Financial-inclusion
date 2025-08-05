@@ -1,0 +1,152 @@
+/* Container */
+.explainer-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    min-height: 100vh;
+    background: #f7f9fb;
+}
+
+/* Card */
+.explainer-box {
+    width: 100%;
+    max-width: 600px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+}
+
+/* Header */
+.explainer-box h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    color: #222;
+    margin-bottom: 1.5rem;
+}
+
+.robot-icon {
+    color: #0d6efd;
+}
+
+/* Input group */
+.input-wrapper {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.input-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: #555;
+    font-size: 1.1rem;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 12px 48px 12px 36px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+}
+
+/* Mic button */
+.mic-button {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #0d6efd;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.mic-button.listening {
+    animation: pulse 1.2s infinite;
+    color: red;
+}
+
+/* Ask button */
+.ask-button {
+    width: 100%;
+    background: #0d6efd;
+    color: #fff;
+    padding: 12px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.3s;
+}
+
+.ask-button:hover {
+    background: #0056c7;
+}
+
+/* Answer */
+.answer-box {
+    background: #f1f1f1;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.speak-button {
+    background: #fff;
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    margin-top: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #333;
+    font-weight: 500;
+}
+
+/* Loader */
+.loader {
+    margin-top: 1rem;
+    color: #333;
+    font-weight: 500;
+}
+
+/* Mic animation */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .explainer-box {
+        padding: 1.2rem;
+    }
+
+    .ask-button {
+        font-size: 1rem;
+    }
+
+    .input-wrapper input {
+        padding: 12px 44px 12px 36px;
+    }
+}

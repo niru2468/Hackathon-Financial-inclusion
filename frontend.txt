@@ -1,0 +1,309 @@
+मैं घर में पैसा रखनी चाहिए या बैंक में
+पैसे कैसे बचाएं
+क्या बैंक मेरा पैसा लेकर भाग सकता है
+बैंक में पैसा रखने के क्या फायदे हैं
+कोई फाइनेंस टिप बताइए
+क्या मैं म्यूचुअल फंड में इन्वेस्ट कर सकता हूं
+क्रेडिट स्कोर क्या होता है
+
+
+4. Crop Loan & PM Schemes Information (Krishi APIs / PMJDY)
+Purpose: Reach farmers, rural citizens with scheme details
+API:
+Government APIs for PM Kisan, PMJJBY, PMSBY, etc.
+Agmarknet, eNAM data for mandi prices
+Feature:
+"What is PM Kisan?" voice query
+Return multilingual info with eligibility and benefits
+
+2. Real-Time Financial Literacy Tips (via OpenAI or curated source)
+Purpose: Provide bite-sized lessons on saving, credit, insurance
+API:
+Use OpenAI to generate daily finance tips based on user's language
+Or pull from open datasets like SEBI or RBI financial education content
+Feature:
+“Daily Tip” card in dashboard
+Personalized to age/income/region
+
+3. Voice-Enabled Personalized Financial Planning
+🤖 Let users speak their goals and get a budget/plan with local relevance (e.g., India-based savings tips).
+
+React: Voice-to-text input (Web Speech API or Azure Speech)
+
+Flask: Capture voice prompt → send to GPT-4o-mini with system instruction like:
+
+You are a personal finance assistant for low-income individuals. Create a weekly savings plan from the user's income and expenses.
+Output: Personalized plan with budgeting, emergency fund tips, and loan avoidance suggestions.
+
+
+4.  Banking & Scheme Explainer Bot
+📘 GPT-based FAQ for government schemes, banking terms, and financial rights.
+
+Prompt example:
+
+Explain the PM Jan Dhan Yojana in simple terms for a rural woman with no banking experience.
+You can even fine-tune GPT responses using examples from:
+
+RBI’s financial literacy materials
+
+NABARD & NPCI brochures
+
+
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "./App.css";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPaperPlane, faMicrophone } from "@fortawesome/free-solid-svg-icons";
+
+function App() {
+	// const [form, setForm] = useState({
+	// 	full_name: "",
+	// 	address: "",
+	// 	aadhar: "",
+	// 	pan: ""
+	// 	// aadhar_image: ""
+	// });
+	const [questionCount, setQuestionCount] = useState(0);
+	const [language, setLanguage] = useState("en-US");
+	const [question, setQuestion] = useState("");
+	const [response, setResponse] = useState("");
+	const [loading, setLoading] = useState(false);
+	const [toast, setToast] = useState("");
+	const navigate = useNavigate();
+
+	const speak = (text) => {
+		const utterance = new SpeechSynthesisUtterance(text);
+		utterance.lang = language;
+		window.speechSynthesis.speak(utterance);
+	};
+
+	const handleVoiceInput = () => {
+		const recognition = new (window.SpeechRecognition ||
+			window.webkitSpeechRecognition)();
+		recognition.lang = language;
+		recognition.start();
+		recognition.onresult = (event) => {
+			const spokenText = event.results[0][0].transcript;
+			setQuestion(spokenText);
+			askAI(spokenText);
+		};
+		recognition.onerror = (e) => {
+			showToast("Voice error: " + e.error);
+		};
+	};
+
+	const askAI = async (msg) => {
+		if (!msg.trim()) return;
+		setLoading(true);
+		try {
+			const res = await fetch("http://localhost:5000/ask-ai", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ message: msg, lang: language })
+			});
+			const data = await res.json();
+			if (data.reply) {
+				setResponse(data.reply);
+				speak(data.reply);
+				setQuestionCount((prev) => prev + 1);
+			} else {
+				showToast("No reply from AI");
+			}
+		} catch (err) {
+			showToast("API error: " + err.message);
+		}
+		setLoading(false);
+	};
+
+	const showToast = (msg) => {
+		setToast(msg);
+		setTimeout(() => setToast(""), 3000);
+	};
+
+	return (
+		<div className="main-container">
+			<div className="card">
+				<div className="header">
+					<span className="emoji">🧠</span>
+					<h2>Bank-Mitra Finance Chatbot</h2>
+				</div>
+
+				<label>🌐 Select Language:</label>
+				<select value={language} onChange={(e) => setLanguage(e.target.value)}>
+					<option value="en-US">English</option>
+					<option value="hi-IN">Hindi</option>
+				</select>
+
+				<div className="input-group">
+					<span className="icon">💬</span>
+					<input
+						value={question}
+						onChange={(e) => setQuestion(e.target.value)}
+						placeholder="Ask about investments..."
+					/>
+				</div>
+				<div className="button-group">
+					<button className="btn btn-ask" onClick={() => askAI(question)}>
+						<FontAwesomeIcon icon={faPaperPlane} /> Ask
+					</button>
+					<button className="btn btn-voice" onClick={handleVoiceInput}>
+						<FontAwesomeIcon icon={faMicrophone} /> Voice
+					</button>
+				</div>
+				{loading && <div className="spinner">⏳ Thinking...</div>}
+				{response && <p className="response">{response}</p>}
+
+				{questionCount >= 3 && (
+					<button className="route-btn" onClick={() => navigate("/summary")}>
+						📄 Feeling Satisfied?
+					</button>
+				)}
+
+				{toast && <div className="toast">{toast}</div>}
+			</div>
+		</div>
+	);
+}
+
+export default App;
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8" />
+		<title>Finance Chatbot</title>
+		<meta
+			http-equiv="Cache-Control"
+			content="no-cache, no-store, must-revalidate"
+		/>
+		<meta http-equiv="Pragma" content="no-cache" />
+		<meta http-equiv="Expires" content="0" />
+	</head>
+	<body>
+		<h1>🧠 Smart Finance Chatbot</h1>
+
+		<label for="language">Select Language:</label>
+		<select id="language">
+			<option value="en-US">English</option>
+			<option value="hi-IN">Hindi</option>
+		</select>
+
+		<div>
+			<input
+				type="text"
+				id="question"
+				placeholder="Ask about investments..."
+				size="150"
+			/>
+			<button onclick="askAI()">Ask</button>
+			<button onclick="voiceInput()">🎤 Voice</button>
+			<p id="response"></p>
+		</div>
+
+		<hr />
+
+		<h2>📄 Open Bank Account</h2>
+		<form method="POST" action="/submit-user">
+			<input
+				name="full_name"
+				id="full_name"
+				placeholder="Full Name"
+				required
+			/><br />
+			<input name="address" id="address" placeholder="Address" required /><br />
+			<input
+				name="aadhar"
+				id="aadhar"
+				placeholder="Aadhar Number"
+				required
+			/><br />
+			<input name="pan" id="pan" placeholder="PAN Number" required /><br />
+			<button type="submit">Submit</button>
+			<button type="submit">Submit</button>
+		</form>
+
+		<hr />
+
+		<h2>📊 Registered Users</h2>
+		<table border="1">
+			<tr>
+				<th>Name</th>
+				<th>Address</th>
+				<th>Aadhar</th>
+				<th>PAN</th>
+			</tr>
+			{% for user in users %}
+			<tr>
+				<td>{{ user.full_name }}</td>
+				<td>{{ user.address }}</td>
+				<td>{{ user.aadhar }}</td>
+				<td>{{ user.pan }}</td>
+			</tr>
+			{% endfor %}
+		</table>
+
+		<script>
+			function speak(text, lang = "en-US") {
+				const utterance = new SpeechSynthesisUtterance(text);
+				utterance.lang = lang;
+				window.speechSynthesis.speak(utterance);
+			}
+
+			function voiceInput() {
+				const recognition = new (window.SpeechRecognition ||
+					window.webkitSpeechRecognition)();
+				recognition.lang = document.getElementById("language").value;
+				recognition.interimResults = false;
+				recognition.maxAlternatives = 1;
+
+				recognition.start();
+
+				recognition.onresult = function (event) {
+					const spokenText = event.results[0][0].transcript;
+					document.getElementById("question").value = spokenText;
+					askAI(); // auto trigger
+				};
+
+				recognition.onerror = function (event) {
+					alert("Voice recognition error: " + event.error);
+				};
+			}
+
+			async function askAI() {
+				const message = document.getElementById("question").value;
+				const lang = document.getElementById("language").value;
+
+				const res = await fetch("http://127.0.0.1:5000/ask-ai", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ message, lang })
+				});
+
+				const data = await res.json();
+				document.getElementById("response").innerText = data.reply;
+				speak(data.reply, lang);
+			}
+
+			async function submitUser() {
+				const full_name = document.getElementById("full_name").value;
+				const address = document.getElementById("address").value;
+				const aadhar = document.getElementById("aadhar").value;
+				const pan = document.getElementById("pan").value;
+
+				await fetch("/submit-user", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ full_name, address, aadhar, pan })
+				});
+
+				alert("User submitted! Refresh to see in table.");
+			}
+		</script>
+	</body>
+</html>

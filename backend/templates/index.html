@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Bank-Mitra</title>
+		<meta
+			http-equiv="Cache-Control"
+			content="no-cache, no-store, must-revalidate"
+		/>
+		<meta http-equiv="Pragma" content="no-cache" />
+		<meta http-equiv="Expires" content="0" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+			integrity="sha512-Tbd2zOrmlVIRWsP2ug03psOmUikQ+DO03t3LK2JSdK++v8PSXrSGK9XGEMT+9NP6DgxKZoJYFi1ejazJEMuDwQ=="
+			crossorigin="anonymous"
+			referrerpolicy="no-referrer"
+		/>
+		<script
+			src="https://kit.fontawesome.com/a076d05399.js"
+			crossorigin="anonymous"
+		></script>
+		<style>
+			body {
+				font-family: Arial, sans-serif;
+				margin: 0;
+				padding: 20px;
+				background-color: #f4f4f4;
+				color: #333;
+				transition: background 0.3s, color 0.3s;
+			}
+
+			.container {
+				max-width: 900px;
+				margin: auto;
+				padding: 20px;
+				background-color: #fff;
+				border-radius: 8px;
+				box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+				transition: background 0.3s, color 0.3s;
+			}
+
+			input,
+			select,
+			button {
+				margin: 10px 0;
+				padding: 10px;
+				width: 100%;
+				border: 1px solid #ccc;
+				border-radius: 5px;
+				box-sizing: border-box;
+			}
+
+			input::placeholder {
+				color: #888;
+			}
+			button {
+				background-color: #007bff;
+				color: white;
+				cursor: pointer;
+			}
+
+			button:hover {
+				background-color: #0056b3;
+			}
+
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-top: 15px;
+			}
+
+			th,
+			td {
+				border: 1px solid #ccc;
+				padding: 10px;
+				text-align: left;
+			}
+
+			th {
+				background-color: #007bff;
+				color: white;
+			}
+
+			.toggle-container {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-bottom: 15px;
+			}
+
+			.toggle-container button {
+				background: none;
+				border: none;
+				font-size: 1.5rem;
+				color: #333;
+			}
+			.spinner {
+				visibility: hidden;
+				text-align: center;
+				margin-top: 10px;
+				color: #333;
+			}
+			.toast {
+				position: fixed;
+				bottom: 20px;
+				right: 20px;
+				background-color: #e53e3e;
+				color: white;
+				padding: 15px 20px;
+				border-radius: 8px;
+				box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+				display: none;
+				font-weight: bold;
+				z-index: 9999;
+			}
+
+			.toast.show {
+				display: block;
+				animation: fadeInOut 3s ease-in-out forwards;
+			}
+
+			@keyframes fadeInOut {
+				0% {
+					opacity: 0;
+					transform: translateY(20px);
+				}
+				10% {
+					opacity: 1;
+					transform: translateY(0);
+				}
+				90% {
+					opacity: 1;
+				}
+				100% {
+					opacity: 0;
+					transform: translateY(20px);
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<div class="toggle-container">
+				<h1>🧠 Bank-Mitra Finance Chatbot</h1>
+			</div>
+
+			<label for="language">🌐 Select Language:</label>
+			<select id="language">
+				<option value="en-US">English</option>
+				<option value="hi-IN">Hindi</option>
+			</select>
+
+			<div>
+				<input
+					type="text"
+					id="question"
+					placeholder="💬 Ask about investments..."
+				/>
+				<button onclick="askAI()">
+					<i class="fas fa-paper-plane"></i> Ask
+				</button>
+				<button onclick="voiceInput()">
+					<i class="fas fa-microphone"></i> Voice
+				</button>
+				<div class="spinner" id="spinner">
+					<i class="fas fa-spinner fa-spin"></i> Thinking...
+				</div>
+				<p id="response"></p>
+			</div>
+		</div>
+
+		<!-- Toast Notification -->
+		<div id="toast" class="toast"></div>
+
+		<script>
+			function speak(text, lang = "en-US") {
+				const utterance = new SpeechSynthesisUtterance(text);
+				utterance.lang = lang;
+				window.speechSynthesis.speak(utterance);
+			}
+
+			function voiceInput() {
+				const recognition = new (window.SpeechRecognition ||
+					window.webkitSpeechRecognition)();
+				recognition.lang = document.getElementById("language").value;
+				recognition.interimResults = false;
+				recognition.maxAlternatives = 1;
+
+				recognition.start();
+
+				recognition.onresult = function (event) {
+					const spokenText = event.results[0][0].transcript;
+					document.getElementById("question").value = spokenText;
+					askAI();
+				};
+
+				recognition.onerror = function (event) {
+					showToast("Voice recognition error: " + event.error);
+				};
+			}
+
+			function showToast(message, isError = true) {
+				const toast = document.getElementById("toast");
+				toast.innerText = message;
+				toast.style.backgroundColor = isError ? "#e53e3e" : "#38a169";
+				toast.className = "toast show";
+				setTimeout(() => {
+					toast.className = toast.className.replace("show", "");
+				}, 3000);
+			}
+
+			async function askAI() {
+				const message = document.getElementById("question").value;
+				const lang = document.getElementById("language").value;
+				const spinner = document.getElementById("spinner");
+				spinner.style.visibility = "visible";
+
+				try {
+					const res = await fetch("http://127.0.0.1:5000/ask-ai", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ message, lang })
+					});
+					const data = await res.json();
+					if (data.reply) {
+						document.getElementById("response").innerText = data.reply;
+						speak(data.reply, lang);
+					} else {
+						showToast("No reply received from AI.");
+					}
+				} catch (err) {
+					showToast("API error: " + err.message);
+				} finally {
+					spinner.style.visibility = "hidden";
+				}
+			}
+		</script>
+	</body>
+</html>
