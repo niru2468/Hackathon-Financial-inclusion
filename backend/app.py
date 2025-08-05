@@ -6,11 +6,13 @@ import os
 import base64
 app = Flask(__name__)
 CORS(app)
-client = AzureOpenAI(
-    api_version="2025-01-01-preview",
-    azure_endpoint="https://niraj-mdhfkt22-swedencentral.cognitiveservices.azure.com/openai/deployments/gpt-4o-mini-deploy-2025/chat/completions?api-version=2025-01-01-preview",
-    api_key="Ef005dFEiUPqj6okBNsErej39HhEug2NzG3JvljkWIzVH2rDtgOtJQQJ99BGACfhMk5XJ3w3AAAAACOGIdPr",
-)
+#UNCOMMENT BELOW KEYS
+# client = AzureOpenAI(
+#     api_version="2025-01-01-preview",
+#     azure_endpoint="https://niraj-mdhfkt22-swedencentral.cognitiveservices.azure.com/openai/deployments/gpt-4o-mini-deploy-2025/chat/completions?api-version=2025-01-01-preview",
+#     api_key="Ef005dFEiUPqj6okBNsErej39HhEug2NzG3JvljkWIzVH2rDtgOtJQQJ99BGACfhMk5XJ3w3AAAAACOGIdPr",
+# )
+
 # MySQL connection
 # db = mysql.connector.connect(
 #     host="localhost",
