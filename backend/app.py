@@ -7,17 +7,7 @@ import base64
 app = Flask(__name__)
 CORS(app)
 
-
-# MySQL connection
-# db = mysql.connector.connect(
-#     host="localhost",
-#     user="admin",
-#     password="Niraj123@",
-#     database="finance_sme"
-# )
-# print("connected!")
-# cursor = db.cursor(dictionary=True)
-
+#below function will show all the data on the main dashboard.
 # @app.route('/')
 # def index():
 #     cursor.execute("SELECT * FROM users")
@@ -180,24 +170,24 @@ def explain_scheme():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-
-@app.route('/submit-user', methods=['POST'])
-def submit_user():
-    full_name = request.form['full_name']
-    address = request.form['address']
-    aadhar = request.form['aadhar']
-    pan = request.form['pan']
-    image_data_url = request.form.get('aadhar_image', '')
-    aadhar_image_bytes = None
-    if image_data_url.startswith('data:image'):
-        header, base64_data = image_data_url.split(",", 1)
-        aadhar_image_bytes = base64.b64decode(base64_data)
-    cursor.execute("""
-        INSERT INTO users (full_name, address, aadhar, pan, aadhar_image)
-        VALUES (%s, %s, %s, %s, %s)
-    """, (full_name, address, aadhar, pan, aadhar_image_bytes))
-    db.commit()
-    return redirect('/');
+#Below function will submit the user and stores the data in the database
+# @app.route('/submit-user', methods=['POST'])
+# def submit_user():
+#     full_name = request.form['full_name']
+#     address = request.form['address']
+#     aadhar = request.form['aadhar']
+#     pan = request.form['pan']
+#     image_data_url = request.form.get('aadhar_image', '')
+#     aadhar_image_bytes = None
+#     if image_data_url.startswith('data:image'):
+#         header, base64_data = image_data_url.split(",", 1)
+#         aadhar_image_bytes = base64.b64decode(base64_data)
+#     cursor.execute("""
+#         INSERT INTO users (full_name, address, aadhar, pan, aadhar_image)
+#         VALUES (%s, %s, %s, %s, %s)
+#     """, (full_name, address, aadhar, pan, aadhar_image_bytes))
+#     db.commit()
+#     return redirect('/');
 
 if __name__ == '__main__':
     app.run(debug=True)
